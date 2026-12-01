@@ -4,6 +4,7 @@ pragma solidity ^0.8.25;
 import {Test} from "forge-std/Test.sol";
 import {VulnerableVault} from "../../src/reentrancy/VulnerableVault.sol";
 import {Attacker} from "../../src/reentrancy/Attacker.sol";
+import {SecureVault} from "../../src/reentrancy/SecureVault.sol";
 
 contract ReentrancyTest is Test {
     VulnerableVault public vault;
@@ -49,5 +50,34 @@ contract ReentrancyTest is Test {
 
         // Attacker's net profit is 10 ETH.
         assertEq(address(attacker).balance - 1 ether, 10 ether);
+    }
+
+    function test_SecureVaultPreventsReentrancy() public {
+        SecureVault secureVault = new SecureVault();
+
+        Attacker secureAttacker = new Attacker(payable(address(secureVault)));
+
+        // Fund the depositor again for this independent test.
+        vm.deal(depositor, 10 ether);
+
+        // Legitimate depositor deposits 10 ETH.
+        vm.prank(depositor);
+        secureVault.deposit{value: 10 ether}();
+
+        // Expect the outer vault call to revert.
+        vm.expectRevert(
+            abi.encodeWithSignature("Error(string)", "Transfer failed")
+        );
+
+        secureAttacker.attack{value: 1 ether}();
+
+        // The attack transaction was completely rolled back.
+        assertEq(address(secureVault).balance, 10 ether);
+
+        // Depositor's accounting remains intact.
+        assertEq(secureVault.balances(depositor), 10 ether);
+
+        // Attacker received nothing.
+        assertEq(address(secureAttacker).balance, 0);
     }
 }
