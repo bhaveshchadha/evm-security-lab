@@ -115,6 +115,28 @@ contract ReentrancyTest is Test {
         assertEq(address(secureVault).balance, 1 ether);
         assertEq(secureVault.balances(address(receiver)), 1 ether);
     }
+
+    function testFuzz_SecureVaultDepositWithdraw(uint256 amount) public {
+        amount = bound(amount, 1 wei, 100 ether);
+
+        SecureVault secureVault = new SecureVault();
+
+        address user = makeAddr("fuzzUser");
+        vm.deal(user, amount);
+
+        vm.prank(user);
+        secureVault.deposit{value: amount}();
+
+        assertEq(address(secureVault).balance, amount);
+        assertEq(secureVault.balances(user), amount);
+
+        vm.prank(user);
+        secureVault.withdraw();
+
+        assertEq(address(secureVault).balance, 0);
+        assertEq(secureVault.balances(user), 0);
+        assertEq(user.balance, amount);
+    }
 }
 
 contract RejectingReceiver {
