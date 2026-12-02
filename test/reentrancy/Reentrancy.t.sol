@@ -80,4 +80,59 @@ contract ReentrancyTest is Test {
         // Attacker received nothing.
         assertEq(address(secureAttacker).balance, 0);
     }
+
+    function test_SecureVaultAllowsNormalWithdrawal() public {
+        SecureVault secureVault = new SecureVault();
+
+        address user = makeAddr("normalUser");
+        vm.deal(user, 5 ether);
+
+        vm.prank(user);
+        secureVault.deposit{value: 5 ether}();
+
+        vm.prank(user);
+        secureVault.withdraw();
+
+        assertEq(address(secureVault).balance, 0);
+        assertEq(secureVault.balances(user), 0);
+        assertEq(user.balance, 5 ether);
+    }
+
+    function test_SecureVaultPreservesBalanceWhenTransferFails() public {
+        SecureVault secureVault = new SecureVault();
+        RejectingReceiver receiver = new RejectingReceiver(secureVault);
+
+        vm.deal(address(this), 1 ether);
+
+        receiver.deposit{value: 1 ether}();
+
+        vm.expectRevert(
+            abi.encodeWithSignature("Error(string)", "Transfer failed")
+        );
+
+        receiver.withdraw();
+
+        assertEq(address(secureVault).balance, 1 ether);
+        assertEq(secureVault.balances(address(receiver)), 1 ether);
+    }
+}
+
+contract RejectingReceiver {
+    SecureVault public immutable vault;
+
+    constructor(SecureVault vaultAddress) {
+        vault = vaultAddress;
+    }
+
+    function deposit() external payable {
+        vault.deposit{value: msg.value}();
+    }
+
+    function withdraw() external {
+        vault.withdraw();
+    }
+
+    receive() external payable {
+        revert("Rejecting ETH");
+    }
 }
