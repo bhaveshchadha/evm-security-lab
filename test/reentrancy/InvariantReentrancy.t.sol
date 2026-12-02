@@ -81,6 +81,17 @@ contract MultiUserVaultHandler is Test {
         ghostBalances[actor] = 0;
         ghostTotal -= amount;
     }
+
+    function forceSurplus(uint256 amount) external {
+        amount = bound(amount, 1 wei, 10 ether);
+
+        // Give the handler ETH for this test action.
+        vm.deal(address(this), address(this).balance + amount);
+
+        // Create a helper funded with ETH, then force that ETH into the vault.
+        ForceEther helper = new ForceEther{value: amount}();
+        helper.force(payable(address(vault)));
+    }
 }
 
 contract InvariantReentrancyTest is Test {
@@ -113,12 +124,19 @@ contract MultiUserInvariantTest is Test {
     }
 
     function invariant_MultiUserAccountingRemainsConsistent() public view {
-        assertEq(address(vault).balance, handler.ghostTotal());
-
+        assertGe(address(vault).balance, handler.ghostTotal());
         for (uint256 i = 0; i < 3; i++) {
             address actor = handler.actors(i);
 
             assertEq(vault.balances(actor), handler.ghostBalances(actor));
         }
+    }
+}
+
+contract ForceEther {
+    constructor() payable {}
+
+    function force(address payable target) external {
+        selfdestruct(target);
     }
 }

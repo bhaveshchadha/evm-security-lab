@@ -35,11 +35,15 @@ The secure implementation follows Checks-Effects-Interactions:
 
 ## 6. Testing assumptions
 
-The invariant tests use controlled handlers and simulated users.
+The invariant tests use controlled handlers and three simulated users.
 
-They verify accounting for the interactions generated through
-those handlers. They do not cover arbitrary direct deposits,
-forced ETH transfers, or every possible cross-function interaction.
+They verify accounting for interactions generated through those handlers.
+The multi-user handler also models unsolicited ETH delivered through a
+SELFDESTRUCT-based helper. This checks that surplus ETH does not invalidate
+solvency or get mistaken for user liabilities.
+
+The tests do not cover every possible mechanism for unsolicited ETH,
+arbitrary users, or every possible cross-function interaction.
 
 ## 7. Security properties
 
@@ -55,5 +59,5 @@ forced ETH transfers, or every possible cross-function interaction.
 - The tests focus on single-function reentrancy through withdraw().
 - Cross-function reentrancy has not been assessed.
 - The invariant handlers simulate three users, not arbitrary users.
-- Forced ETH transfers and unsolicited ETH are outside the invariant model.
+- The forced-ETH test covers one SELFDESTRUCT-based transfer path, not every possible mechanism for unsolicited ETH.
 - Passing tests do not establish the absence of all vulnerabilities.
