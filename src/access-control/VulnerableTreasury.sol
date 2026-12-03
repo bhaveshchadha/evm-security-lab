@@ -10,15 +10,8 @@ contract VulnerableTreasury {
 
     function withdraw(uint256 amount) external {
         require(amount > 0, "Amount must be greater than zero");
+        require(address(this).balance >= amount, "Insufficient treasury funds");
 
-        uint256 userBalance = deposits[msg.sender];
-
-        require(userBalance >= amount, "Insufficient user balance");
-
-        // EFFECTS: reduce the user's claim before transferring ETH.
-        deposits[msg.sender] = userBalance - amount;
-
-        // INTERACTIONS: transfer ETH.
         (bool success, ) = msg.sender.call{value: amount}("");
 
         require(success, "Transfer failed");
