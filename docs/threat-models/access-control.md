@@ -10,6 +10,10 @@ changing contract ownership.
 The lab compares vulnerable implementations with secure
 implementations that enforce authorization and user-level accounting.
 
+Testing includes deterministic tests, fuzz testing, invariant testing,
+and mutation experiments to evaluate whether the test suite detects
+deliberately introduced security defects.
+
 ## 2. Assets
 
 - ETH deposited by users into the treasury.
@@ -86,15 +90,16 @@ The secure ownership contract:
 3. Restricts withdrawals to the current owner.
 4. Allows the new owner to exercise privileges after a valid transfer.
 
-## 6. Testing assumptions
+## 6. Testing assumptions and methodology
 
-The tests use two simulated users:
+### Deterministic testing
+
+The deterministic tests use simulated users:
 
 - Alice: the original depositor or contract owner.
 - Bob: the unauthorized caller and attacker.
 
-The tests use Foundry's prank cheatcode to simulate calls from
-different addresses.
+Foundry's prank cheatcode simulates calls from different addresses.
 
 The treasury tests demonstrate unauthorized withdrawals and
 legitimate user withdrawals.
@@ -103,8 +108,82 @@ The ownership tests demonstrate unauthorized ownership changes,
 legitimate ownership transfers, zero-address rejection, and the
 loss of privileges by a former owner.
 
-These are deterministic tests. This lab does not currently include
-dedicated fuzz testing, invariant testing, or mutation testing.
+### Fuzz testing
+
+Fuzz tests generate varying inputs to exercise the secure contracts.
+
+Treasury fuzz tests cover:
+
+- Valid user withdrawals.
+- Unauthorized withdrawal attempts.
+- Failed ETH transfers and preservation of accounting.
+
+Ownership fuzz tests cover:
+
+- Authorized ownership transfers.
+- Unauthorized ownership transfer attempts.
+- Unauthorized withdrawal attempts.
+
+The ownership fuzz tests use generated addresses rather than relying
+only on Alice and Bob.
+
+Each of the six access-control fuzz tests passed a dedicated
+1,000-run campaign.
+
+### Invariant testing
+
+Invariant tests use handler contracts to execute sequences of actions.
+
+The treasury handler simulates three actors:
+
+- Alice
+- Bob
+- Charlie
+
+It maintains independent ghost accounting to compare expected
+user balances with the actual treasury state.
+
+Treasury invariants verify:
+
+- Treasury ETH remains sufficient to cover recorded user liabilities.
+- Each user's recorded balance matches independent ghost accounting.
+- Aggregate ghost accounting equals the sum of individual balances.
+
+The ownership handler simulates ownership transfers and invalid
+transfer attempts. It maintains an independent ghostOwner value.
+
+Ownership invariants verify:
+
+- Actual ownership matches the independent ghost owner.
+- Ownership never becomes the zero address.
+
+Each of the five access-control invariants completed 256 runs and
+128,000 handler calls in the recorded campaigns.
+
+### Mutation testing
+
+Deliberate code mutations were introduced temporarily to evaluate
+whether the tests detected specific security defects.
+
+The experiments included:
+
+1. Removing the owner authorization check from changeOwner().
+   The ownership fuzz test detected the unauthorized transfer.
+
+2. Removing zero-address validation from changeOwner().
+   The deterministic zero-address test and both ownership invariants
+   detected the defect.
+
+3. Removing both the treasury entitlement validation and the
+   accounting decrement.
+   Treasury fuzz tests and all three treasury invariants detected
+   the resulting defects.
+
+The third experiment combined two changes. It does not establish
+the independent detection effectiveness of each protection.
+
+All mutations were temporary. The original secure implementations
+were restored and the full regression suite passed afterward.
 
 ## 7. Security properties
 
@@ -112,23 +191,31 @@ dedicated fuzz testing, invariant testing, or mutation testing.
 - An unauthorized user cannot withdraw another user's deposits
   from the secure treasury.
 - A user can withdraw their own recorded deposit.
+- Failed ETH transfers preserve the user's recorded accounting.
+- Treasury ETH remains sufficient to cover recorded user liabilities.
+- Each user's actual recorded balance matches independent ghost
+  accounting.
+- Aggregate ghost accounting matches the sum of individual balances.
 - An arbitrary caller can exploit the vulnerable ownership contract
   by changing its owner.
 - Only the current owner can transfer ownership in the secure contract.
 - Ownership cannot be transferred to the zero address.
 - A former owner cannot withdraw after a valid ownership transfer.
 - The new owner can exercise the authorized withdrawal privilege.
+- Actual ownership matches the independent ghost ownership model.
 
 ## 8. Limitations
 
-- The tests use two simulated users rather than arbitrary users.
-- Treasury testing focuses on withdrawal authorization and
-  recorded deposit accounting.
-- Ownership testing focuses on ownership transfer authorization
-  and owner-only withdrawals.
-- Fuzz testing and invariant testing have not been implemented
-  for this lab.
-- Mutation testing has not been performed.
+- Deterministic tests use Alice and Bob; invariant handlers use three
+  simulated actors.
+- Fuzz testing explores generated inputs but does not cover every
+  possible address, transaction sequence, or contract state.
+- Invariant testing is bounded by the configured run count and
+  handler depth.
+- The combined treasury mutation does not independently establish
+  detection of each removed protection.
+- Mutation testing covers selected defects rather than every
+  possible mutation.
 - Owner key compromise and malicious owner behaviour are outside
   the scope of this lab.
 - The tests do not assess every possible authorization flaw or
