@@ -17,7 +17,7 @@ contract SecureVault {
         balances[msg.sender] = 0;
 
         // INTERACTIONS: transfer ETH after state update.
-        (bool success, ) = msg.sender.call{value: amount}("");
+        (bool success,) = msg.sender.call{value: amount}("");
 
         require(success, "Transfer failed");
     }

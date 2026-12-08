@@ -2,9 +2,7 @@
 pragma solidity ^0.8.25;
 
 import {Test} from "forge-std/Test.sol";
-import {
-    SecureShareVault
-} from "../../src/arithmetic-precision/SecureShareVault.sol";
+import {SecureShareVault} from "../../src/arithmetic-precision/SecureShareVault.sol";
 
 contract ShareVaultOperationsFuzzTest is Test {
     SecureShareVault vault;
@@ -23,16 +21,13 @@ contract ShareVaultOperationsFuzzTest is Test {
         vault.deposit{value: 10 ether}();
     }
 
-    function testFuzz_MintRoundsAssetsUp(
-        uint96 rawDonation,
-        uint96 rawShares
-    ) public {
+    function testFuzz_MintRoundsAssetsUp(uint96 rawDonation, uint96 rawShares) public {
         uint256 donation = bound(rawDonation, 0, 10 ether);
         uint256 sharesToMint = bound(rawShares, 1, 10 ether);
 
         // Change the exchange rate through a direct donation.
         vm.prank(alice);
-        (bool success, ) = address(vault).call{value: donation}("");
+        (bool success,) = address(vault).call{value: donation}("");
         assertTrue(success);
 
         uint256 numerator = sharesToMint * (address(vault).balance + 1);
@@ -63,16 +58,13 @@ contract ShareVaultOperationsFuzzTest is Test {
         }
     }
 
-    function testFuzz_WithdrawRoundsSharesUp(
-        uint96 rawDonation,
-        uint96 rawWithdrawal
-    ) public {
+    function testFuzz_WithdrawRoundsSharesUp(uint96 rawDonation, uint96 rawWithdrawal) public {
         uint256 donation = bound(rawDonation, 0, 10 ether);
         uint256 assetsToWithdraw = bound(rawWithdrawal, 1, 10 ether);
 
         // Change the exchange rate through a direct donation.
         vm.prank(alice);
-        (bool success, ) = address(vault).call{value: donation}("");
+        (bool success,) = address(vault).call{value: donation}("");
         assertTrue(success);
 
         uint256 numerator = assetsToWithdraw * (vault.totalShares() + 1);
@@ -106,15 +98,12 @@ contract ShareVaultOperationsFuzzTest is Test {
         }
     }
 
-    function testFuzz_DepositRoundsSharesDown(
-        uint96 rawDonation,
-        uint96 rawDeposit
-    ) public {
+    function testFuzz_DepositRoundsSharesDown(uint96 rawDonation, uint96 rawDeposit) public {
         uint256 donation = bound(rawDonation, 0, 10 ether);
         uint256 depositAmount = bound(rawDeposit, 1, 10 ether);
 
         vm.prank(alice);
-        (bool success, ) = address(vault).call{value: donation}("");
+        (bool success,) = address(vault).call{value: donation}("");
         assertTrue(success);
 
         uint256 numerator = depositAmount * (vault.totalShares() + 1);
@@ -141,16 +130,13 @@ contract ShareVaultOperationsFuzzTest is Test {
         assertGt((expectedShares + 1) * denominator, numerator);
     }
 
-    function testFuzz_RedeemRoundsAssetsDown(
-        uint96 rawDonation,
-        uint96 rawShares
-    ) public {
+    function testFuzz_RedeemRoundsAssetsDown(uint96 rawDonation, uint96 rawShares) public {
         uint256 donation = bound(rawDonation, 0, 10 ether);
 
         uint256 sharesToRedeem = bound(rawShares, 1, vault.shares(alice));
 
         vm.prank(alice);
-        (bool success, ) = address(vault).call{value: donation}("");
+        (bool success,) = address(vault).call{value: donation}("");
         assertTrue(success);
 
         uint256 numerator = sharesToRedeem * (address(vault).balance + 1);

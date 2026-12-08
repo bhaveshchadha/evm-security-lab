@@ -10,12 +10,7 @@ contract RoundingEconomicsTest is Test {
         uint256 totalShares = 3;
         uint256 totalAssets = 10;
 
-        uint256 sharesBurned = Math.mulDiv(
-            assetsToWithdraw,
-            totalShares,
-            totalAssets,
-            Math.Rounding.Ceil
-        );
+        uint256 sharesBurned = Math.mulDiv(assetsToWithdraw, totalShares, totalAssets, Math.Rounding.Ceil);
 
         assertEq(sharesBurned, 3);
     }
@@ -25,12 +20,7 @@ contract RoundingEconomicsTest is Test {
         uint256 totalAssets = 10;
         uint256 totalShares = 3;
 
-        uint256 assetsReceived = Math.mulDiv(
-            sharesToRedeem,
-            totalAssets,
-            totalShares,
-            Math.Rounding.Floor
-        );
+        uint256 assetsReceived = Math.mulDiv(sharesToRedeem, totalAssets, totalShares, Math.Rounding.Floor);
 
         assertEq(assetsReceived, 3);
     }

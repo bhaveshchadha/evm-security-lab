@@ -2,12 +2,8 @@
 pragma solidity ^0.8.25;
 
 import {Test} from "forge-std/Test.sol";
-import {
-    VulnerableShareVault
-} from "../../src/arithmetic-precision/VulnerableShareVault.sol";
-import {
-    SecureShareVault
-} from "../../src/arithmetic-precision/SecureShareVault.sol";
+import {VulnerableShareVault} from "../../src/arithmetic-precision/VulnerableShareVault.sol";
+import {SecureShareVault} from "../../src/arithmetic-precision/SecureShareVault.sol";
 
 contract ShareVaultInflationTest is Test {
     VulnerableShareVault vault;
@@ -35,7 +31,7 @@ contract ShareVaultInflationTest is Test {
         // 2. Attacker donates 1 ETH directly to the vault.
         // No additional shares are minted.
         vm.prank(attacker);
-        (bool success, ) = address(vault).call{value: 1 ether}("");
+        (bool success,) = address(vault).call{value: 1 ether}("");
         assertTrue(success);
 
         // 3. Victim deposits 1 ETH.
@@ -65,7 +61,7 @@ contract ShareVaultInflationTest is Test {
 
         // Attacker donates 1 ETH directly.
         vm.prank(attacker);
-        (bool success, ) = address(secureVault).call{value: 1 ether}("");
+        (bool success,) = address(secureVault).call{value: 1 ether}("");
         assertTrue(success);
 
         // Victim deposits 1 ETH.

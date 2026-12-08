@@ -5,19 +5,11 @@ import {Test} from "forge-std/Test.sol";
 import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
 
 contract ArithmeticComparison {
-    function ordinaryMulDiv(
-        uint256 a,
-        uint256 b,
-        uint256 denominator
-    ) external pure returns (uint256) {
+    function ordinaryMulDiv(uint256 a, uint256 b, uint256 denominator) external pure returns (uint256) {
         return (a * b) / denominator;
     }
 
-    function fullPrecisionMulDiv(
-        uint256 a,
-        uint256 b,
-        uint256 denominator
-    ) external pure returns (uint256) {
+    function fullPrecisionMulDiv(uint256 a, uint256 b, uint256 denominator) external pure returns (uint256) {
         return Math.mulDiv(a, b, denominator);
     }
 }

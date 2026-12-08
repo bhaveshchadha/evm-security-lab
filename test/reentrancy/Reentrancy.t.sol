@@ -65,9 +65,7 @@ contract ReentrancyTest is Test {
         secureVault.deposit{value: 10 ether}();
 
         // Expect the outer vault call to revert.
-        vm.expectRevert(
-            abi.encodeWithSignature("Error(string)", "Transfer failed")
-        );
+        vm.expectRevert(abi.encodeWithSignature("Error(string)", "Transfer failed"));
 
         secureAttacker.attack{value: 1 ether}();
 
@@ -106,9 +104,7 @@ contract ReentrancyTest is Test {
 
         receiver.deposit{value: 1 ether}();
 
-        vm.expectRevert(
-            abi.encodeWithSignature("Error(string)", "Transfer failed")
-        );
+        vm.expectRevert(abi.encodeWithSignature("Error(string)", "Transfer failed"));
 
         receiver.withdraw();
 

@@ -2,9 +2,7 @@
 pragma solidity ^0.8.25;
 
 import {Test} from "forge-std/Test.sol";
-import {
-    SecureShareVault
-} from "../../src/arithmetic-precision/SecureShareVault.sol";
+import {SecureShareVault} from "../../src/arithmetic-precision/SecureShareVault.sol";
 import {ShareVaultHandler} from "./ShareVaultHandler.sol";
 
 contract InvariantShareVaultTest is Test {
@@ -41,9 +39,6 @@ contract InvariantShareVaultTest is Test {
     }
 
     function invariant_AssetsAreConserved() public view {
-        assertEq(
-            address(vault).balance + handler.ghostTotalOutflow(),
-            handler.ghostTotalInflow()
-        );
+        assertEq(address(vault).balance + handler.ghostTotalOutflow(), handler.ghostTotalInflow());
     }
 }

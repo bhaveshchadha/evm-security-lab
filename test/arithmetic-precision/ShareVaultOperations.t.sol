@@ -1,4 +1,3 @@
-
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.25;
 
@@ -36,7 +35,7 @@ contract ShareVaultOperationsTest is Test {
 
         // Alice donates 1 wei without receiving shares.
         vm.prank(alice);
-        (bool success, ) = address(vault).call{value: 1 wei}("");
+        (bool success,) = address(vault).call{value: 1 wei}("");
         assertTrue(success);
 
         // Minting 1 share requires 2 wei after rounding up.
@@ -64,7 +63,7 @@ contract ShareVaultOperationsTest is Test {
 
         // Donate 1 wei directly to the vault.
         vm.prank(alice);
-        (bool success, ) = address(vault).call{value: 1 wei}("");
+        (bool success,) = address(vault).call{value: 1 wei}("");
         assertTrue(success);
 
         // The exact fraction is slightly below 1.

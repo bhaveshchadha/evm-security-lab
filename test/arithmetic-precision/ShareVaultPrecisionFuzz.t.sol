@@ -2,9 +2,7 @@
 pragma solidity ^0.8.25;
 
 import {Test} from "forge-std/Test.sol";
-import {
-    SecureShareVault
-} from "../../src/arithmetic-precision/SecureShareVault.sol";
+import {SecureShareVault} from "../../src/arithmetic-precision/SecureShareVault.sol";
 
 contract ShareVaultPrecisionFuzzTest is Test {
     SecureShareVault vault;
@@ -19,10 +17,7 @@ contract ShareVaultPrecisionFuzzTest is Test {
         vm.deal(victim, 100 ether);
     }
 
-    function testFuzz_VirtualOffsetsHandleDonation(
-        uint96 rawDonation,
-        uint96 rawVictimDeposit
-    ) public {
+    function testFuzz_VirtualOffsetsHandleDonation(uint96 rawDonation, uint96 rawVictimDeposit) public {
         uint256 donation = bound(rawDonation, 1, 100 ether);
         uint256 victimDeposit = bound(rawVictimDeposit, 1, 100 ether);
 
@@ -32,7 +27,7 @@ contract ShareVaultPrecisionFuzzTest is Test {
 
         // Attacker donates ETH without receiving shares.
         vm.prank(attacker);
-        (bool success, ) = address(vault).call{value: donation}("");
+        (bool success,) = address(vault).call{value: donation}("");
         assertTrue(success);
 
         // Calculate the expected shares independently.

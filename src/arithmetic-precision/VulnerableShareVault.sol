@@ -30,7 +30,7 @@ contract VulnerableShareVault {
         shares[msg.sender] -= sharesToRedeem;
         totalShares -= sharesToRedeem;
 
-        (bool success, ) = payable(msg.sender).call{value: assets}("");
+        (bool success,) = payable(msg.sender).call{value: assets}("");
         require(success, "Transfer failed");
     }
 

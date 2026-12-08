@@ -3,9 +3,7 @@ pragma solidity ^0.8.25;
 
 import {Test} from "forge-std/Test.sol";
 import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
-import {
-    SecureShareVault
-} from "../../src/arithmetic-precision/SecureShareVault.sol";
+import {SecureShareVault} from "../../src/arithmetic-precision/SecureShareVault.sol";
 
 contract ShareVaultHandler is Test {
     SecureShareVault public immutable vault;
@@ -34,12 +32,8 @@ contract ShareVaultHandler is Test {
         address actor = actors[bound(rawActor, 0, 2)];
         uint256 amount = bound(rawAmount, 1, 10 ether);
 
-        uint256 expectedShares = Math.mulDiv(
-            amount,
-            vault.totalShares() + 1,
-            address(vault).balance + 1,
-            Math.Rounding.Floor
-        );
+        uint256 expectedShares =
+            Math.mulDiv(amount, vault.totalShares() + 1, address(vault).balance + 1, Math.Rounding.Floor);
 
         if (expectedShares == 0) return;
 
@@ -56,7 +50,7 @@ contract ShareVaultHandler is Test {
         uint256 amount = bound(rawDonation, 1, 10 ether);
 
         vm.prank(actor);
-        (bool success, ) = address(vault).call{value: amount}("");
+        (bool success,) = address(vault).call{value: amount}("");
 
         require(success, "Donation failed");
 
@@ -67,12 +61,8 @@ contract ShareVaultHandler is Test {
         address actor = actors[bound(rawActor, 0, 2)];
         uint256 sharesToMint = bound(rawShares, 1, 10 ether);
 
-        uint256 assetsRequired = Math.mulDiv(
-            sharesToMint,
-            address(vault).balance + 1,
-            vault.totalShares() + 1,
-            Math.Rounding.Ceil
-        );
+        uint256 assetsRequired =
+            Math.mulDiv(sharesToMint, address(vault).balance + 1, vault.totalShares() + 1, Math.Rounding.Ceil);
 
         if (assetsRequired > actor.balance) return;
 
@@ -90,12 +80,8 @@ contract ShareVaultHandler is Test {
 
         if (assetsToWithdraw > address(vault).balance) return;
 
-        uint256 sharesBurned = Math.mulDiv(
-            assetsToWithdraw,
-            vault.totalShares() + 1,
-            address(vault).balance + 1,
-            Math.Rounding.Ceil
-        );
+        uint256 sharesBurned =
+            Math.mulDiv(assetsToWithdraw, vault.totalShares() + 1, address(vault).balance + 1, Math.Rounding.Ceil);
 
         if (sharesBurned > ghostShares[actor]) return;
 
