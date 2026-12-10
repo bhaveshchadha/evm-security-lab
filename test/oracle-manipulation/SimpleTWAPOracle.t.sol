@@ -33,10 +33,10 @@ contract SimpleTWAPOracleTest is Test {
         oracle = new SimpleTWAPOracle(address(amm));
     }
 
-    function test_ConsultRevertsBeforeMinimumObservationPeriod() public {
+    function test_ConsultRevertsBeforeFirstCompletedObservation() public {
         vm.warp(block.timestamp + 9 minutes);
 
-        vm.expectRevert("Insufficient observation period");
+        vm.expectRevert("TWAP not initialized");
         oracle.consult();
     }
 
@@ -57,6 +57,40 @@ contract SimpleTWAPOracleTest is Test {
 
         uint256 expectedTwap = ((INITIAL_PRICE * 5 minutes) + (newSpotPrice * 5 minutes)) / 10 minutes;
 
+        // Complete the first observation window.
+        oracle.update();
+
+        uint256 actualTwap = oracle.consult();
+
+        assertEq(actualTwap, expectedTwap);
+        assertGt(actualTwap, INITIAL_PRICE);
+        assertLt(actualTwap, newSpotPrice);
+    }
+
+    function testFuzz_TWAPMatchesWeightedAverage(uint256 firstDuration) public {
+        // Keep the total observation period at exactly 10 minutes.
+        firstDuration = bound(firstDuration, 1, 10 minutes - 1);
+
+        uint256 secondDuration = 10 minutes - firstDuration;
+
+        // First period: the initial price remains unchanged.
+        vm.warp(block.timestamp + firstDuration);
+
+        // Change the AMM spot price.
+        usdc.mint(address(this), 10_000 ether);
+        amm.swapUSDCForWETH(10_000 ether, 0);
+
+        uint256 newSpotPrice = amm.getSpotPrice();
+
+        // Second period: the new spot price remains unchanged.
+        vm.warp(block.timestamp + secondDuration);
+
+        // Calculate the expected time-weighted average independently.
+        uint256 expectedTwap = ((INITIAL_PRICE * firstDuration) + (newSpotPrice * secondDuration)) / 10 minutes;
+
+        // Complete the observation and retrieve the cached TWAP.
+        oracle.update();
+
         uint256 actualTwap = oracle.consult();
 
         assertEq(actualTwap, expectedTwap);
@@ -71,27 +105,43 @@ contract SimpleTWAPOracleTest is Test {
         oracle.update();
     }
 
-    function test_AnyoneCanResetObservationAndDelayConsult() public {
+    function test_AnyoneCanUpdateWithoutInterruptingConsultations() public {
         address attacker = makeAddr("attacker");
 
-        // Wait until the original observation is old enough.
+        // Complete the first observation window.
         vm.warp(block.timestamp + 10 minutes);
 
-        // The attacker is not the oracle owner or a trusted party.
         vm.prank(attacker);
         oracle.update();
 
-        // The observation timestamp has been reset.
-        assertEq(oracle.observationTimestamp(), block.timestamp);
+        // The completed TWAP remains immediately available.
+        assertEq(oracle.consult(), INITIAL_PRICE);
 
-        // The oracle is immediately unavailable again.
-        vm.expectRevert("Insufficient observation period");
-        oracle.consult();
-
-        // Even after nine minutes, it is still unavailable.
+        // The next observation window has started, but the cached
+        // TWAP remains available while that window accumulates.
         vm.warp(block.timestamp + 9 minutes);
 
-        vm.expectRevert("Insufficient observation period");
+        assertEq(oracle.consult(), INITIAL_PRICE);
+    }
+
+    function test_ConsultRevertsWhenCachedTwapIsStale() public {
+        // First create a completed TWAP.
+        vm.warp(block.timestamp + 10 minutes);
+        oracle.update();
+
+        // Move beyond the maximum permitted price age.
+        vm.warp(block.timestamp + oracle.MAX_TWAP_AGE() + 1);
+
+        vm.expectRevert("TWAP is stale");
         oracle.consult();
+    }
+
+    function test_CachedTwapIsAvailableAtMaximumAgeBoundary() public {
+        vm.warp(block.timestamp + 10 minutes);
+        oracle.update();
+
+        vm.warp(block.timestamp + oracle.MAX_TWAP_AGE());
+
+        assertEq(oracle.consult(), INITIAL_PRICE);
     }
 }

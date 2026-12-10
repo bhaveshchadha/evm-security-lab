@@ -7,9 +7,13 @@ contract SimpleTWAPOracle {
     SimpleAMM public immutable amm;
 
     uint256 public constant MIN_TWAP_PERIOD = 10 minutes;
+    uint256 public constant MAX_TWAP_AGE = 1 hours;
 
     uint256 public observationCumulativePrice;
     uint256 public observationTimestamp;
+
+    uint256 public lastCompletedTwap;
+    uint256 public lastTwapTimestamp;
 
     constructor(address _amm) {
         require(_amm != address(0), "Zero AMM address");
@@ -28,17 +32,22 @@ contract SimpleTWAPOracle {
 
         require(elapsed >= MIN_TWAP_PERIOD, "Observation too recent");
 
-        observationCumulativePrice = amm.currentCumulativePrice();
+        uint256 currentCumulative = amm.currentCumulativePrice();
+
+        // Calculate and cache the completed TWAP.
+        lastCompletedTwap = (currentCumulative - observationCumulativePrice) / elapsed;
+        lastTwapTimestamp = block.timestamp;
+
+        // Start the next observation window.
+        observationCumulativePrice = currentCumulative;
         observationTimestamp = block.timestamp;
     }
 
     function consult() external view returns (uint256 twapPrice) {
-        uint256 elapsed = block.timestamp - observationTimestamp;
+        require(lastTwapTimestamp != 0, "TWAP not initialized");
 
-        require(elapsed >= MIN_TWAP_PERIOD, "Insufficient observation period");
+        require(block.timestamp - lastTwapTimestamp <= MAX_TWAP_AGE, "TWAP is stale");
 
-        uint256 currentCumulative = amm.currentCumulativePrice();
-
-        twapPrice = (currentCumulative - observationCumulativePrice) / elapsed;
+        return lastCompletedTwap;
     }
 }
