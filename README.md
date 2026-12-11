@@ -10,6 +10,7 @@ A practical smart contract security engineering repository focused on identifyin
 - Apply fuzz testing and invariant testing.
 - Document attack conditions, impact, root causes, and remediation.
 - Build reproducible security testing workflows.
+- Use static analysis to identify potentially unsafe code patterns.
 
 ## Security Labs
 
@@ -24,7 +25,9 @@ A practical smart contract security engineering repository focused on identifyin
 
 - `src/` — Vulnerable and secure Solidity implementations.
 - `test/` — Exploit, regression, fuzz, and invariant tests.
-- `docs/` — Threat models, methodology, and test reports.
+- `script/` — Foundry scripts.
+- `scripts/` — Development and security tooling scripts.
+- `docs/` — Threat models, methodology, test reports, and tooling documentation.
 - `findings/` — Structured vulnerability findings.
 - `lib/` — Solidity testing dependencies.
 
@@ -32,6 +35,9 @@ A practical smart contract security engineering repository focused on identifyin
 
 - Foundry
 - Git
+- Python 3
+- Slither (for static analysis)
+- uv (for installing Slither)
 
 ## Run the Tests
 
@@ -45,6 +51,18 @@ Run a specific test:
 ```bash
 forge test --match-path test/reentrancy/*
 ```
+
+## Static Analysis
+
+This repository uses Slither for Solidity static analysis.
+
+```bash
+slither . --disable-color
+```
+
+For installation, detector usage, findings, JSON reports, and the policy checker, see:
+
+[Slither Static Analysis Workflow](docs/tooling/slither.md)
 
 ## Testing Philosophy
 
