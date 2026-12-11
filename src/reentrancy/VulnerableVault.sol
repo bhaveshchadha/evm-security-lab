@@ -13,7 +13,7 @@ contract VulnerableVault {
 
         require(amount > 0, "Nothing to withdraw");
 
-        (bool success, ) = msg.sender.call{value: amount}("");
+        (bool success,) = msg.sender.call{value: amount}("");
 
         require(success, "Transfer failed");
 
