@@ -1,0 +1,12 @@
+
+{
+  "acknowledged_findings": [
+    {
+      "check": "reentrancy-eth",
+      "impact": "High",
+      "source": "src/reentrancy/VulnerableVault.sol",
+      "function": "withdraw",
+      "reason": "Intentionally vulnerable implementation used for the reentrancy security lab."
+    }
+  ]
+}
