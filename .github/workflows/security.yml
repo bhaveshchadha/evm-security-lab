@@ -1,0 +1,56 @@
+
+name: Solidity Security Checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  security:
+    name: Foundry and Slither
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: v1.7.1
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10
+
+      - name: Install Slither
+        run: uv tool install slither-analyzer==0.11.6
+
+      - name: Check Solidity formatting
+        run: forge fmt --check
+
+      - name: Compile contracts
+        run: forge build
+
+      - name: Run Foundry tests
+        run: forge test -vv
+
+      - name: Run Slither
+        run: slither . --json /tmp/slither-report.json --disable-color
+
+      - name: Enforce security policy
+        run: |
+          python3 scripts/check_slither.py \
+            /tmp/slither-report.json \
+            --allowlist scripts/slither-allowlist.json
