@@ -47,7 +47,7 @@ jobs:
         run: forge test -vv
 
       - name: Run Slither
-        run: slither . --json /tmp/slither-report.json --disable-color
+        run: slither . --fail-none --json /tmp/slither-report.json --disable-color
 
       - name: Enforce security policy
         run: |
