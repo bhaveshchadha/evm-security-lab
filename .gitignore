@@ -20,3 +20,6 @@ broadcast/
 # Python generated files
 __pycache__/
 *.py[cod]
+
+# Echidna compiler export
+crytic-export/
