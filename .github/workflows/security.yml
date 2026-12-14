@@ -1,4 +1,3 @@
-
 name: Solidity Security Checks
 
 on:
@@ -11,7 +10,7 @@ permissions:
 
 jobs:
   security:
-    name: Foundry and Slither
+    name: Foundry, Slither and Echidna
     runs-on: ubuntu-latest
 
     steps:
@@ -37,6 +36,23 @@ jobs:
       - name: Install Slither
         run: uv tool install slither-analyzer==0.11.6
 
+      - name: Install Echidna
+        run: |
+          curl -fL --retry 3 \
+            https://github.com/crytic/echidna/releases/download/v2.4.0/echidna-2.4.0-x86_64-linux.tar.gz \
+            -o /tmp/echidna.tar.gz
+
+          mkdir -p /tmp/echidna-extracted
+
+          tar -xzf /tmp/echidna.tar.gz \
+            -C /tmp/echidna-extracted
+
+          sudo install -m 755 \
+            /tmp/echidna-extracted/echidna \
+            /usr/local/bin/echidna
+
+          echidna --version
+
       - name: Check Solidity formatting
         run: forge fmt --check
 
@@ -49,8 +65,11 @@ jobs:
       - name: Run Slither
         run: slither . --fail-none --json /tmp/slither-report.json --disable-color
 
-      - name: Enforce security policy
+      - name: Enforce Slither security policy
         run: |
           python3 scripts/check_slither.py \
             /tmp/slither-report.json \
             --allowlist scripts/slither-allowlist.json
+
+      - name: Run Echidna campaigns
+        run: python3 scripts/run_echidna_campaigns.py
