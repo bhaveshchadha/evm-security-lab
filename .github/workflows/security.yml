@@ -36,6 +36,11 @@ jobs:
       - name: Install Slither
         run: uv tool install slither-analyzer==0.11.6
 
+      - name: Install crytic-compile
+        run: |
+          uv pip install --system crytic-compile==0.4.2
+          crytic-compile --version
+
       - name: Install Echidna
         run: |
           curl -fL --retry 3 \
